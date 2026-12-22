@@ -44,8 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {session ? (
           <>
             <SidebarProvider>
-              <main>
-                <SidebarTrigger />
+              <main className="w-full">
                 {children}
               </main>
             </SidebarProvider>
