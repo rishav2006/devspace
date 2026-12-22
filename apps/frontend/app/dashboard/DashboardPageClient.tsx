@@ -14,6 +14,7 @@ import { SquarePlus } from "lucide-react";
 import { useState } from "react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarHeader } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
+import { CreateProjectBanner } from "@/components/createProjectBanner";
 
 type Session = typeof auth.$Infer.Session;
 
@@ -33,17 +34,14 @@ export const DashboardPageClient = ({session}: {session: Session | null}) => {
             <EmptyMedia variant="icon">
               <FolderCog className="text-white" />
             </EmptyMedia>
-            <EmptyTitle className="text-white">No DevSpaces Yet</EmptyTitle>
+            <EmptyTitle className="text-white">No Projects Yet</EmptyTitle>
             <EmptyDescription>
               You haven&apos;t created any projects yet. Get started by creating
               your first project.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row justify-center gap-2">
-            <Button className="cursor-pointer">
-              <SquarePlus />
-              Create DevSpace
-            </Button>
+            <CreateProjectBanner/>
           </EmptyContent>
           <Button
             variant="link"
@@ -56,6 +54,7 @@ export const DashboardPageClient = ({session}: {session: Session | null}) => {
               </a>
             }
           />
+          
         </Empty>
       </>}
     </div>
