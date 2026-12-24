@@ -78,20 +78,20 @@ model Verification {
 }
 
 model Project {
-  id              String    @id @default(cuid())
-  awsProjectId    String
-  name            String
-  description     String?
-  projectCodeName String
-  techStack       String
-  packageManager  String
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  admin           String
-  user            User      @relation(fields: [admin], references: [id], onDelete: Cascade)
-  isArchived      Boolean   @default(false)
-  isTrash         Boolean   @default(false)
-  deletedAt       DateTime?
+  id             String    @id @default(cuid())
+  awsProjectId   String
+  name           String
+  description    String?
+  path           String
+  techStack      String
+  packageManager String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  admin          String
+  user           User      @relation(fields: [admin], references: [id], onDelete: Cascade)
+  isArchived     Boolean   @default(false)
+  isTrash        Boolean   @default(false)
+  deletedAt      DateTime?
 
   // accessUsers User[]
   @@index([admin])

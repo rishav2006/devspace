@@ -8,7 +8,10 @@ const CodeEditor = () => {
       <Editor
         height="100%"
         language="typescript"
-        theme="vs-dark"/>
+        theme="vs-dark"
+        options={{
+          readOnly: false
+        }}/>
     </div>
   )
 }

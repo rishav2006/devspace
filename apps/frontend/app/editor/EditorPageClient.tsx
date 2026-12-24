@@ -21,6 +21,7 @@ import {
   Terminal,
   X,
 } from "lucide-react";
+import DisableRightClick from "../../components/disableRightClick";
 
 const EditorPageClient = () => {
   return (
@@ -41,11 +42,11 @@ const EditorPageClient = () => {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="45%">
-            <div className="flex flex-col h-screen items-start justify-center bg-zinc-900">
+            <div className="flex flex-col h-screen items-start justify-center bg-zinc-950">
               <div className="border-b w-full">
                 <Button
                   variant={"secondary"}
-                  className="rounded-none bg-zinc-300 text-black hover:bg-zinc-400"
+                  className="rounded-none bg-zinc-900 text-white hover:bg-zinc-800 border-none"
                 >
                   <div className="flex gap-2 items-center font-medium cursor-pointer">
                     File1.tsx <X />
@@ -53,21 +54,21 @@ const EditorPageClient = () => {
                 </Button>
                 <Button variant={"ghost"}>
                   <div className="flex gap-2 items-center font-medium cursor-pointer">
-                    File2.tsx <X />
+                    File2.tsx
                   </div>
                 </Button>
                 <Button variant={"ghost"}>
                   <div className="flex gap-2 items-center font-medium cursor-pointer">
-                    File3.tsx <X />
+                    File3.tsx
                   </div>
                 </Button>
                 <Button variant={"ghost"}>
                   <div className="flex gap-2 items-center font-medium cursor-pointer">
-                    File4.tsx <X />
+                    File4.tsx
                   </div>
                 </Button>
               </div>
-              <div className="px-2 py-1.5 ">
+              <div className="px-2 py-1.5 bg-zinc-900 w-full">
                 <BreadcrumbPanel />
               </div>
               <CodeEditor />
@@ -75,6 +76,7 @@ const EditorPageClient = () => {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="35%" maxSize="45%" minSize="30%">
+            <DisableRightClick/>
             <ResizablePanelGroup orientation="vertical" className="h-screen">
               <ResizablePanel defaultSize="45%">
                 <div className="flex flex-col h-1/2 w-full ">

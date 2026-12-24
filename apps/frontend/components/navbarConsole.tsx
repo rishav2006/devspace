@@ -13,6 +13,10 @@ import {
   Settings,
   Layout,
   Brain,
+  Import,
+  Plus,
+  File,
+  Rocket,
 } from "lucide-react";
 import { FieldDescription, FieldLabel } from "./ui/field";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -31,21 +35,63 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import DevonSheetTrigger from "./devonSheetTrigger";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "./ui/alert-dialog";
+import { Separator } from "./ui/separator";
+import Image from "next/image";
+import logo from "@/public/logo-mini.png"
 
-export const NavBarConsole = () => {
+export const NavBarConsole = async () => {
+  const session = await auth.api.getSession({headers: await headers()});
   return (
     <div className="flex justify-between w-full px-5 py-3 border-b items-center">
       {/* Button Group for Top Left */}
       <div className="flex gap-2">
-        <Button variant={"secondary"} className="cursor-pointer">
-          <ArrowLeft />
-        </Button>
+        <Image src={logo} alt="logo" className="shrink-0 object-contain"/>
+        <AlertDialog>
+          <AlertDialogTrigger render={<Button variant={"secondary"} className="cursor-pointer"/>}><ArrowLeft /></AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-lg">
+                Changes are not saved.
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                Last Sync: 19/02/2026 at 06:40 PM
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction variant="destructive">Discard Changes</AlertDialogAction>
+              <AlertDialogAction variant="secondary" className="bg-zinc-200 text-black hover:bg-zinc-400">Save & Exit</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        
+          
         <ButtonGroup>
-          <Button variant={"secondary"} className="cursor-pointer">
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant={"secondary"} className="cursor-pointer"/>}><Plus/>Create New</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuItem>
+                  <File/> File
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Folder/> Folder
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {/* <Button variant={"secondary"} className="cursor-pointer">
             New File
           </Button>
           <Button variant={"secondary"} className="cursor-pointer">
             New Folder
+          </Button> */}
+          <Button variant={"secondary"} className="cursor-pointer">
+            <Import/>Import
           </Button>
           <Tooltip>
             <TooltipTrigger
@@ -69,7 +115,7 @@ export const NavBarConsole = () => {
       </div>
       <div className="flex gap-4">
         <div className="flex gap-1">
-            <Button variant="secondary" className="cursor-pointer"><Brain/>Devon</Button>
+          <DevonSheetTrigger/>
           <ButtonGroup>
             <Button variant="secondary" className="cursor-pointer">
               <Settings />
@@ -112,7 +158,9 @@ export const NavBarConsole = () => {
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-
+                <Button variant="secondary" className="cursor-pointer text-blue-500">
+              <Rocket/> Deploy
+            </Button>
             <Button
               variant={"secondary"}
               className="cursor-pointer"
@@ -126,7 +174,7 @@ export const NavBarConsole = () => {
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center rounded-full outline-none">
               <Avatar className="cursor-pointer">
-                <AvatarImage src="https://github.com/shadcn.png" />
+                <AvatarImage src={session?.user.image || "https://github.com/shadcn.png"} />
                 <AvatarFallback>CN</AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>

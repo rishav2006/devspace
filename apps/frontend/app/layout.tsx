@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import Navigation from "@/components/Navigation";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toast";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -43,11 +44,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col dark">
         {session ? (
           <>
-            <SidebarProvider>
+            <Toaster>
               <main className="w-full">
                 {children}
               </main>
-            </SidebarProvider>
+            </Toaster>
           </>
         ) : (
           <>

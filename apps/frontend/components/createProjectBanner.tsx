@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "./ui/button";
+import axios from "axios";
 
 import {
   Dialog,
@@ -38,6 +39,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FrameworkSearch } from "./frameworkSearch";
 import { Checkbox } from "./ui/checkbox";
+import { Spinner } from "./ui/spinner";
 
 const STEPS = [
   { id: 1, label: "Basic Details" },
@@ -56,6 +58,10 @@ export const CreateProjectBanner = () => {
   const [language, setLanguage] = useState("Javascript");
   const [packMan, setPackMan] = useState("npm");
   const [completed, setCompleted] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
   let isUnlocked = false;
 
   const codeName = title
@@ -79,17 +85,17 @@ export const CreateProjectBanner = () => {
   };
 
   const handleOpenChange = (isOpen: boolean) => {
-  setOpen(isOpen);
+    setOpen(isOpen);
 
-  if (!isOpen) {
-    setCurrentStep(1);
-    setTitle("");
-    setDescription("");
-    setSelected(null);
-    setLanguage("Javascript");
-    setPackMan("npm");
-  }
-};
+    if (!isOpen) {
+      setCurrentStep(1);
+      setTitle("");
+      setDescription("");
+      setSelected(null);
+      setLanguage("Javascript");
+      setPackMan("npm");
+    }
+  };
 
   const FRAMEWORKMATCHER = [
     { value: "react", label: "React" },
@@ -100,6 +106,31 @@ export const CreateProjectBanner = () => {
     { value: "web", label: "HTML, CSS & JS" },
     { value: "go", label: "Go" },
   ];
+
+  const sendDataToBackend = async () => {
+    const payload = {
+      title,
+      description,
+      codeName,
+      selected,
+      language,
+      packMan,
+    };
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        "http://localhost:8000/api/submit-data",
+        payload,
+      );
+      console.log("Response from backend:", response.data);
+    } catch (error) {
+      console.error("Error sending data:", error);
+    } finally {
+      setLoading(false);
+      setOpen(false);
+    }
+  };
+
   return (
     <div>
       <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -127,50 +158,61 @@ export const CreateProjectBanner = () => {
                 </DialogDescription>
               </div>
               <div className="flex items-center gap-2">
-                {currentStep === 1 && title === "" && description === "" && codeName === "" ?
-                <>
-                    <Button onClick={() => handleOpenChange(false)} variant="secondary" className="cursor-pointer">Cancel</Button>
-                </> : 
-                <AlertDialog>
-                  <AlertDialogTrigger
-                    render={
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="cursor-pointer"
-                        size="default"
-                      />
-                    }
-                  >
-                    Cancel
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        Discard unsaved changes ?
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        You have unsaved project details. Closing this window will reset your progress.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel
-                        onClick={() => handleOpenChange(true)}
-                        className="cursor-pointer"
-                      >
-                        Cancel
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => handleOpenChange(false)}
-                        variant={"destructive"}
-                        className="cursor-pointer"
-                      >
-                        Continue
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-                }
+                {currentStep === 1 &&
+                title === "" &&
+                description === "" &&
+                codeName === "" ? (
+                  <>
+                    <Button
+                      onClick={() => handleOpenChange(false)}
+                      variant="secondary"
+                      className="cursor-pointer"
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                ) : (
+                  <AlertDialog>
+                    <AlertDialogTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="cursor-pointer"
+                          size="default"
+                        />
+                      }
+                    >
+                      Cancel
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>
+                          Discard unsaved changes ?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                          You have unsaved project details. Closing this window
+                          will reset your progress.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel
+                          onClick={() => handleOpenChange(true)}
+                          className="cursor-pointer"
+                        >
+                          Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => handleOpenChange(false)}
+                          variant={"destructive"}
+                          className="cursor-pointer"
+                        >
+                          Continue
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
                 {currentStep > 1 && (
                   <Button
                     type="button"
@@ -182,21 +224,27 @@ export const CreateProjectBanner = () => {
                     <ChevronLeft /> Back
                   </Button>
                 )}
-                <Button
-                  type="button"
-                  size="default"
-                  onClick={handleNext}
-                  className="cursor-pointer text-black"
-                  disabled={!isUnlocked}
-                >
-                  {currentStep === STEPS.length ? (
-                    "Create Project"
-                  ) : (
-                    <>
-                      Next <ChevronRight />
-                    </>
-                  )}
-                </Button>
+                {currentStep === STEPS.length ? (
+                  <Button
+                    type="button"
+                    size="default"
+                    onClick={sendDataToBackend}
+                    className="cursor-pointer text-black"
+                    disabled={!isUnlocked}
+                  >
+                    {loading ? <><Spinner/> Create Project</> : <>Create Project</>}
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="default"
+                    onClick={handleNext}
+                    className="cursor-pointer text-black"
+                    disabled={!isUnlocked}
+                  >
+                    Next <ChevronRight />
+                  </Button>
+                )}
               </div>
             </DialogHeader>
             <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] h-110">

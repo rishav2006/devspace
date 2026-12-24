@@ -1,10 +1,17 @@
-import express from 'express'
-import { createServer } from 'http'
-const app = express()
-const server = createServer(app)
+import express from 'express';
+import { createServer } from 'http';
+import Router from './route.ts';
+const app = express();
+const server = createServer(app);
+import cors from 'cors';
 
-app.get('/', (req, res) => {
-    res.send('Hello yaaaaar!!')
-});
+app.use(cors());
+app.use(express.json());
 
-server.listen(8080)
+// app.get('/', (req, res) => {
+//     res.send('Hello yaaaaar!!')
+// });
+
+app.use('/', Router);
+
+server.listen(8000, () => console.log('Server running on PORT:8000'));

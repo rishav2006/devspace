@@ -22,8 +22,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Geist_Mono } from "next/font/google";
 import { useState } from "react";
-import { signIn } from "@/lib/actions/auth-actions";
-import { useRouter } from "next/navigation";
+import { signIn, signInSocialAuth } from "@/lib/actions/auth-actions";
+import { redirect, useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui/spinner";
 
 const geistMono = Geist_Mono({
@@ -60,6 +60,23 @@ export const SignInPageClient = () => {
     }
   };
 
+  const handleSocialAuth = async (provider: "github" | "google") => {
+      setLoading(true);
+      setError("");
+      try{
+        const url = await signInSocialAuth(provider);
+        if(url) window.location.href = url;
+      }catch(err){
+        setError(
+          `Error authenticating with ${provider}: ${
+            err instanceof Error ? err.message : "Unknown error"
+          }`
+        );
+      }finally{
+        setLoading(false);
+      }
+    };
+
   return (
     <div className="flex min-h-[calc(100vh-5.0625rem)] w-full flex-col lg:flex-row">
       {/* Left Form Section */}
@@ -83,6 +100,8 @@ export const SignInPageClient = () => {
                     variant="outline"
                     type="button"
                     className="w-full border-zinc-800 bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white"
+                    onClick={() => handleSocialAuth("google")}
+                    disabled={loading}
                   >
                     <svg
                       xmlns="http://w3.org"
@@ -94,12 +113,14 @@ export const SignInPageClient = () => {
                         fill="currentColor"
                       />
                     </svg>
-                    Login with Google
+                    {loading ? <><Spinner/> Signing in with Google</> : <>Sign in with Google</>}
                   </Button>
                   <Button
                     variant="outline"
                     type="button"
                     className="w-full border-zinc-800 bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white"
+                    onClick={() => handleSocialAuth("github")}
+                    disabled={loading}
                   >
                     <svg
                       xmlns="http://w3.org"
@@ -111,7 +132,7 @@ export const SignInPageClient = () => {
                         fill="currentColor"
                       />
                     </svg>
-                    Login with GitHub
+                    {loading ? <><Spinner/> Signing in with Github</> : <>Sign in with Github</>}
                   </Button>
                 </Field>
 
