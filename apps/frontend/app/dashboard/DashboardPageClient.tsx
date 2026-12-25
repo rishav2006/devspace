@@ -41,7 +41,7 @@ export const DashboardPageClient = ({session}: {session: Session | null}) => {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row justify-center gap-2">
-            <CreateProjectBanner/>
+            <CreateProjectBanner session={session}/>
           </EmptyContent>
           <Button
             variant="link"

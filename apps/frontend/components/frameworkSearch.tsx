@@ -78,7 +78,7 @@ const FRAMEWORKS = [
   { value: "python", label: "Python", keywords: "python py django flask", Logo: Logos.Python },
   { value: "java", label: "Java", keywords: "java spring jvm", Logo: Logos.Java },
   { value: "web", label: "HTML, CSS & JS", keywords: "html css js javascript vanilla web", Logo: Logos.Web },
-  { value: "go", label: "Go", keywords: "go golang backend", Logo: Logos.Go },
+  // { value: "go", label: "Go", keywords: "go golang backend", Logo: Logos.Go },
 ]
 
 interface FrameworkSearchProps {

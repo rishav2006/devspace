@@ -29,6 +29,7 @@ import {
   ChevronLeft,
   Check,
   InfoIcon,
+  TriangleExclamationPoint,
 } from "lucide-react";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "./ui/field";
 import { Label } from "./ui/label";
@@ -40,6 +41,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FrameworkSearch } from "./frameworkSearch";
 import { Checkbox } from "./ui/checkbox";
 import { Spinner } from "./ui/spinner";
+import { Framework, getStarterFolderName, Language, PackageManager } from "@/lib/starterFolderName";
+import { auth } from "@/lib/auth";
 
 const STEPS = [
   { id: 1, label: "Basic Details" },
@@ -48,19 +51,21 @@ const STEPS = [
   { id: 4, label: "Review Details" },
 ];
 
-export const CreateProjectBanner = () => {
-  const [selected, setSelected] = useState<string | null>(null);
+type Session = typeof auth.$Infer.Session;
+
+export const CreateProjectBanner = ({session}: {session: Session | null}) => {
+  const [selected, setSelected] = useState<Framework | string | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [framework, setFramework] = useState("");
-  const [language, setLanguage] = useState("Javascript");
-  const [packMan, setPackMan] = useState("npm");
+  const [language, setLanguage] = useState<Language>("Javascript");
+  const [packMan, setPackMan] = useState<PackageManager>("npm");
   const [completed, setCompleted] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  // const [error, setError] = useState("");
 
   let isUnlocked = false;
 
@@ -108,13 +113,19 @@ export const CreateProjectBanner = () => {
   ];
 
   const sendDataToBackend = async () => {
+    if (!selected) return;
+    const starterFolder = getStarterFolderName({
+    framework: selected as Framework,
+    language: language as Language,
+    packageManager: packMan as PackageManager,
+  });
+    setFramework(starterFolder);
     const payload = {
       title,
       description,
       codeName,
-      selected,
-      language,
-      packMan,
+      userCodeName: session?.user.userCodeName,
+      framework: starterFolder,
     };
     setLoading(true);
     try {
@@ -180,6 +191,7 @@ export const CreateProjectBanner = () => {
                           variant="ghost"
                           className="cursor-pointer"
                           size="default"
+                          disabled={loading}
                         />
                       }
                     >
@@ -219,6 +231,7 @@ export const CreateProjectBanner = () => {
                     variant="outline"
                     size="default"
                     className="cursor-pointer"
+                    disabled={loading}
                     onClick={() => setCurrentStep((prev) => prev - 1)}
                   >
                     <ChevronLeft /> Back
@@ -230,9 +243,15 @@ export const CreateProjectBanner = () => {
                     size="default"
                     onClick={sendDataToBackend}
                     className="cursor-pointer text-black"
-                    disabled={!isUnlocked}
+                    disabled={loading}
                   >
-                    {loading ? <><Spinner/> Create Project</> : <>Create Project</>}
+                    {loading ? (
+                      <>
+                        <Spinner /> Creating Project
+                      </>
+                    ) : (
+                      <>Create Project</>
+                    )}
                   </Button>
                 ) : (
                   <Button
@@ -240,7 +259,7 @@ export const CreateProjectBanner = () => {
                     size="default"
                     onClick={handleNext}
                     className="cursor-pointer text-black"
-                    disabled={!isUnlocked}
+                    disabled={loading}
                   >
                     Next <ChevronRight />
                   </Button>
@@ -350,14 +369,21 @@ export const CreateProjectBanner = () => {
                 )}
                 {currentStep === 2 && (
                   <div>
-                    <Alert className="mb-3">
-                      <InfoIcon />
+                    <Alert className="mb-3 text-yellow-400">
+                      <TriangleExclamationPoint />
                       <AlertTitle>Important Note</AlertTitle>
-                      <AlertDescription>
-                        JavaScript and npm are selected by default for JS/TS
-                        frameworks. Scroll down to customize them.
-                      </AlertDescription>
+                      <div className="flex flex-col">
+                        <AlertDescription className="text-yellow-400">
+                          1. JavaScript and npm are selected by default for
+                          JS/TS frameworks. Scroll down to customize them.
+                        </AlertDescription>
+                        <AlertDescription className="text-yellow-400">
+                          2. IMPORTANT: Run "npm install" after creating any
+                          node js application in order to install node_modules
+                        </AlertDescription>
+                      </div>
                     </Alert>
+
                     <div>
                       <FieldLabel className="pb-2 text-lg font-medium">
                         Choose Framework
@@ -369,7 +395,7 @@ export const CreateProjectBanner = () => {
                     </div>
 
                     {selected &&
-                      ["react", "node", "next"].includes(selected) && (
+                      ["react", "next"].includes(selected) && (
                         <>
                           {/* Choose Language */}
                           <div className="pb-1">
@@ -417,12 +443,16 @@ export const CreateProjectBanner = () => {
                                 <Label htmlFor="pm-npm">npm</Label>
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="yarn" id="pm-yarn" />
-                                <Label htmlFor="pm-yarn">yarn</Label>
+                                <RadioGroupItem value="pnpm" id="pm-yarn" disabled={true}/>
+                                <Label htmlFor="pm-pnpm" className="text-zinc-400">pnpm</Label>
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="bun" id="pm-bun" />
-                                <Label htmlFor="pm-bun">bun</Label>
+                                <RadioGroupItem value="bun" id="pm-bun" disabled={true}/>
+                                <Label htmlFor="pm-bun" className="text-zinc-400">bun</Label>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <RadioGroupItem value="yarn" id="pm-yarn" disabled={true}/>
+                                <Label htmlFor="pm-yarn" className="text-zinc-400">yarn</Label>
                               </div>
                             </RadioGroup>
                           </div>

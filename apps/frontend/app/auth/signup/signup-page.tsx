@@ -39,6 +39,7 @@ export const SignUpPageClient = () => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+
   const onEmailSubmitHandler = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);

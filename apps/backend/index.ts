@@ -4,6 +4,7 @@ import Router from './route.ts';
 const app = express();
 const server = createServer(app);
 import cors from 'cors';
+import "dotenv/config";
 
 app.use(cors());
 app.use(express.json());

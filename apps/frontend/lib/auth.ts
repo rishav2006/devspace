@@ -1,8 +1,9 @@
-import {betterAuth} from 'better-auth'
-import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { PrismaClient } from './generated/prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { nextCookies } from 'better-auth/next-js';
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { PrismaClient } from "./generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { nextCookies } from "better-auth/next-js";
+import { generateCodename } from "./codeNameGenerator";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
@@ -19,19 +20,44 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export const auth = betterAuth({
-    database: prismaAdapter(prisma, {provider: "postgresql"}),
-    emailAndPassword: {
-        enabled: true,
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  user: {
+    additionalFields: {
+      userCodeName: {
+        type: "string",
+        required: false,
+        input: false,
+      },
     },
-    socialProviders: {
-        github: {
-            clientId: process.env.GITHUB_CLIENT_ID as string,
-            clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const codeName = generateCodename(user.name || "user");
+
+          return {
+            data: {
+              ...user,
+              userCodeName: codeName,
+            },
+          };
         },
-        google: {
-            clientId: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-        }
+      },
     },
-    plugins: [nextCookies()],
+  },
+  emailAndPassword: {
+    enabled: true,
+  },
+  socialProviders: {
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID as string,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+    },
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+  plugins: [nextCookies()],
 });
