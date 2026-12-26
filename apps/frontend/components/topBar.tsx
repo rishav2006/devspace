@@ -1,9 +1,18 @@
-"use client"
+"use client";
 
 import { Geist_Mono } from "next/font/google";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { Trash, Info, Archive, BadgeCheck, Unplug, Search, CircleDollarSign, LogOut } from "lucide-react";
+import {
+  Trash,
+  Info,
+  Archive,
+  BadgeCheck,
+  Unplug,
+  Search,
+  CircleDollarSign,
+  LogOut,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +29,7 @@ import { signOut } from "@/lib/actions/auth-actions";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "./ui/spinner";
+import { countProjects } from "@/lib/backend";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -28,41 +38,50 @@ const geistMono = Geist_Mono({
 
 type Session = typeof auth.$Infer.Session;
 
-const TopBar = ({session}: {session: Session | null}) => {
+const TopBar = ({ session }: { session: Session | null }) => {
+  let counter;
+  const projectCounter = async () => {
+    counter = await countProjects();
+  };
   const [loading, setLoading] = useState(false);
-  const router = useRouter()
-  
+  const router = useRouter();
+
   const signOutHandler = async () => {
     setLoading(true);
-    try{
+    try {
       const result = await signOut();
-      if(result?.success){
+      if (result?.success) {
         router.push("/auth/signin");
-      }
-      else throw new Error("Some error occured while signing out the user")
-    }catch(err){
-      console.log(err)
-    }finally{
-      setLoading(false)
+      } else throw new Error("Some error occured while signing out the user");
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
     }
-  }
-  
+  };
+
+  projectCounter();
+
   return (
     <>
       <div className="flex justify-between bg-zinc-950 py-6 px-10">
         <div>
           <h2 className="text-2xl font-semibold">Hey, 👋 </h2>
           <h2 className="text-2xl font-semibold">{session?.user.name}</h2>
-          {session?.user.emailVerified ? <Badge className="bg-zinc-900 flex items-center justify-center gap-1 mt-2">
-            <BadgeCheck className="text-blue-600" /> Verified
-          </Badge> : <></>}
+          {session?.user.emailVerified ? (
+            <Badge className="bg-zinc-900 flex items-center justify-center gap-1 mt-2">
+              <BadgeCheck className="text-blue-600" /> Verified
+            </Badge>
+          ) : (
+            <></>
+          )}
         </div>
         <div className="flex gap-9">
           <div className="w-50 bg-zinc-950 border border-zinc-900 p-6 rounded-xl flex flex-col gap-2">
             <h1 className={`text-md font-medium ${geistMono.className}`}>
               Active Projects
             </h1>
-            <h5 className="text-5xl text-zinc-400 font-bold">0</h5>
+            <h5 className="text-5xl text-zinc-400 font-bold">{counter}</h5>
           </div>
           <div className="w-40 bg-zinc-950 border border-zinc-900 p-6 rounded-xl flex flex-col gap-2">
             <h1 className={`text-md font-medium ${geistMono.className}`}>
@@ -84,16 +103,18 @@ const TopBar = ({session}: {session: Session | null}) => {
           </div>
         </div>
       </div>
-      <div className="flex justify-between items-center px-5 py-3 gap-2">
-        <div className="flex gap-2">
+      <div className="flex justify-end items-center px-5 py-3 gap-2">
+        {/* <div className="flex gap-2">
           <h3 className={`text-sm text-zinc-400 ${geistMono.className}`}>
             ALL PROJECTS
           </h3>
-        </div>
+        </div> */}
         <div className="flex gap-2">
           <ButtonGroup>
             <Input id="input-button-group" placeholder="Type to search..." />
-            <Button variant="outline"><Search/></Button>
+            <Button variant="outline">
+              <Search />
+            </Button>
           </ButtonGroup>
           <Button
             variant="secondary"
@@ -141,8 +162,20 @@ const TopBar = ({session}: {session: Session | null}) => {
           <Button variant="outline" className="cursor-pointer">
             <Trash /> Trash
           </Button>
-          <Button variant="destructive" className="cursor-pointer" onClick={signOutHandler}>
-            {loading ? <><Spinner /> Logging out</> : <><LogOut /> Logout</>}
+          <Button
+            variant="destructive"
+            className="cursor-pointer"
+            onClick={signOutHandler}
+          >
+            {loading ? (
+              <>
+                <Spinner /> Logging out
+              </>
+            ) : (
+              <>
+                <LogOut /> Logout
+              </>
+            )}
           </Button>
         </div>
       </div>

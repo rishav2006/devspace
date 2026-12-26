@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git bash \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+CMD ["sleep", "infinity"]
+
+# docker run -d --name my-react-test-container -v "C:\Users\KIIT\Desktop\Projects\Docker Images - Building\test\react-test-app:/app" -p 5173:5173 devspace-node:20-alpine

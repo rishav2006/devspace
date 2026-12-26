@@ -35,14 +35,20 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "./ui/field";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FrameworkSearch } from "./frameworkSearch";
 import { Checkbox } from "./ui/checkbox";
 import { Spinner } from "./ui/spinner";
-import { Framework, getStarterFolderName, Language, PackageManager } from "@/lib/starterFolderName";
-import { auth } from "@/lib/auth";
+import {
+  Framework,
+  getStarterFolderName,
+  Language,
+  PackageManager,
+} from "@/lib/starterFolderName";
+import { auth, prisma } from "@/lib/auth";
+import { checkProjectName, prismaProjectCreation } from "@/lib/backend";
 
 const STEPS = [
   { id: 1, label: "Basic Details" },
@@ -53,7 +59,11 @@ const STEPS = [
 
 type Session = typeof auth.$Infer.Session;
 
-export const CreateProjectBanner = ({session}: {session: Session | null}) => {
+export const CreateProjectBanner = ({
+  session,
+}: {
+  session: Session | null;
+}) => {
   const [selected, setSelected] = useState<Framework | string | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [open, setOpen] = useState(false);
@@ -67,6 +77,12 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
   const [loading, setLoading] = useState(false);
   // const [error, setError] = useState("");
 
+  const [projectExists, setProjectExists] = useState(false);
+  const checkProjectExists = async (title: string) => {
+    const check = await checkProjectName(title);
+    check ? setProjectExists(true) : setProjectExists(false);
+  }
+
   let isUnlocked = false;
 
   const codeName = title
@@ -76,7 +92,7 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
     .replace(/(^-|-$)/g, "");
 
   if (currentStep === 1) {
-    isUnlocked = title !== "" && description !== "" && codeName !== "";
+    isUnlocked = title !== "" && description !== "" && codeName !== "" && projectExists === false;
   } else if (currentStep === 2) {
     isUnlocked = selected !== null;
   } else isUnlocked = true;
@@ -88,6 +104,19 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
       setOpen(false);
     }
   };
+
+  useEffect(() => {
+    if(!codeName){
+      setProjectExists(false);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      const check = await checkProjectName(codeName);
+      setProjectExists(check);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [codeName]);
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
@@ -115,10 +144,10 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
   const sendDataToBackend = async () => {
     if (!selected) return;
     const starterFolder = getStarterFolderName({
-    framework: selected as Framework,
-    language: language as Language,
-    packageManager: packMan as PackageManager,
-  });
+      framework: selected as Framework,
+      language: language as Language,
+      packageManager: packMan as PackageManager,
+    });
     setFramework(starterFolder);
     const payload = {
       title,
@@ -133,7 +162,17 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
         "http://localhost:8000/api/submit-data",
         payload,
       );
-      console.log("Response from backend:", response.data);
+      // console.log("Response from backend:", response.data);
+      const newProject = await prismaProjectCreation({
+        projectCodeName: codeName,
+        name: title,
+        description: description,
+        path: response.data,
+        techStack: selected,
+        admin: session?.user.id || "userAdmin",
+        packageManager: packMan,
+      });
+      console.log("Created Post: ", newProject);
     } catch (error) {
       console.error("Error sending data:", error);
     } finally {
@@ -259,7 +298,7 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
                     size="default"
                     onClick={handleNext}
                     className="cursor-pointer text-black"
-                    disabled={loading}
+                    disabled={loading || !isUnlocked}
                   >
                     Next <ChevronRight />
                   </Button>
@@ -324,15 +363,25 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
                 {currentStep === 1 && (
                   <FieldGroup>
                     <Field>
-                      <Label htmlFor="project-title">Project Title</Label>
+                      <div className="flex justify-between">
+                        <Label htmlFor="project-title">Project Title</Label>
+                        <FieldDescription className={`text-red-400 ${projectExists ? `` : `hidden`}`}>
+                          Project name is already used.
+                        </FieldDescription>
+                      </div>
                       <Input
                         id="project-title"
                         name="project-title"
                         placeholder="e.g. Blogging App"
                         required={true}
                         value={title}
-                        onChange={(e) => setTitle(e.target.value)}
+                        onChange={(e) => {
+                          setTitle(e.target.value)
+                        }}
                       />
+                      <FieldDescription>
+                        Make sure the project name is new and unique.
+                      </FieldDescription>
                     </Field>
                     <Field>
                       <Label htmlFor="project-desc">Project Description</Label>
@@ -394,70 +443,87 @@ export const CreateProjectBanner = ({session}: {session: Session | null}) => {
                       />
                     </div>
 
-                    {selected &&
-                      ["react", "next"].includes(selected) && (
-                        <>
-                          {/* Choose Language */}
-                          <div className="pb-1">
-                            <FieldLabel className="pt-3 pb-2 text-lg font-medium">
-                              Choose Language
-                            </FieldLabel>
-                            <RadioGroup
-                              defaultValue="Javascript"
-                              className="w-fit flex gap-6"
-                              required
-                              value={language}
-                              onValueChange={setLanguage}
-                            >
-                              <div className="flex items-center gap-1.5">
-                                <RadioGroupItem
-                                  value="Javascript"
-                                  id="lang-js"
-                                />
-                                <Label htmlFor="lang-js">JavaScript</Label>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <RadioGroupItem
-                                  value="Typescript"
-                                  id="lang-ts"
-                                />
-                                <Label htmlFor="lang-ts">TypeScript</Label>
-                              </div>
-                            </RadioGroup>
-                          </div>
+                    {selected && ["react", "next"].includes(selected) && (
+                      <>
+                        {/* Choose Language */}
+                        <div className="pb-1">
+                          <FieldLabel className="pt-3 pb-2 text-lg font-medium">
+                            Choose Language
+                          </FieldLabel>
+                          <RadioGroup
+                            defaultValue="Javascript"
+                            className="w-fit flex gap-6"
+                            required
+                            value={language}
+                            onValueChange={setLanguage}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <RadioGroupItem value="Javascript" id="lang-js" />
+                              <Label htmlFor="lang-js">JavaScript</Label>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <RadioGroupItem value="Typescript" id="lang-ts" />
+                              <Label htmlFor="lang-ts">TypeScript</Label>
+                            </div>
+                          </RadioGroup>
+                        </div>
 
-                          {/* Choose Package Manager */}
-                          <div className="pb-4">
-                            <FieldLabel className="pt-3 pb-2 text-lg font-medium">
-                              Choose Package Manager
-                            </FieldLabel>
-                            <RadioGroup
-                              defaultValue="npm"
-                              className="w-fit flex gap-6"
-                              required
-                              value={packMan}
-                              onValueChange={setPackMan}
-                            >
-                              <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="npm" id="pm-npm" />
-                                <Label htmlFor="pm-npm">npm</Label>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="pnpm" id="pm-yarn" disabled={true}/>
-                                <Label htmlFor="pm-pnpm" className="text-zinc-400">pnpm</Label>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="bun" id="pm-bun" disabled={true}/>
-                                <Label htmlFor="pm-bun" className="text-zinc-400">bun</Label>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <RadioGroupItem value="yarn" id="pm-yarn" disabled={true}/>
-                                <Label htmlFor="pm-yarn" className="text-zinc-400">yarn</Label>
-                              </div>
-                            </RadioGroup>
-                          </div>
-                        </>
-                      )}
+                        {/* Choose Package Manager */}
+                        <div className="pb-4">
+                          <FieldLabel className="pt-3 pb-2 text-lg font-medium">
+                            Choose Package Manager
+                          </FieldLabel>
+                          <RadioGroup
+                            defaultValue="npm"
+                            className="w-fit flex gap-6"
+                            required
+                            value={packMan}
+                            onValueChange={setPackMan}
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <RadioGroupItem value="npm" id="pm-npm" />
+                              <Label htmlFor="pm-npm">npm</Label>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <RadioGroupItem
+                                value="pnpm"
+                                id="pm-yarn"
+                                disabled={true}
+                              />
+                              <Label
+                                htmlFor="pm-pnpm"
+                                className="text-zinc-400"
+                              >
+                                pnpm
+                              </Label>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <RadioGroupItem
+                                value="bun"
+                                id="pm-bun"
+                                disabled={true}
+                              />
+                              <Label htmlFor="pm-bun" className="text-zinc-400">
+                                bun
+                              </Label>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <RadioGroupItem
+                                value="yarn"
+                                id="pm-yarn"
+                                disabled={true}
+                              />
+                              <Label
+                                htmlFor="pm-yarn"
+                                className="text-zinc-400"
+                              >
+                                yarn
+                              </Label>
+                            </div>
+                          </RadioGroup>
+                        </div>
+                      </>
+                    )}
 
                     <Alert className="mt-2">
                       <InfoIcon />
