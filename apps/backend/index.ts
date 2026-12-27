@@ -1,11 +1,11 @@
 import express from 'express';
 import { createServer } from 'http';
-import Router from './route.ts';
-import ProjectRoute from './routes/project.routes.ts';
+import "dotenv/config";
+import Router from './route';
 const app = express();
 const server = createServer(app);
+import ProjectRoute from './routes/project.routes'
 import cors from 'cors';
-import "dotenv/config";
 
 app.use(cors());
 app.use(express.json());

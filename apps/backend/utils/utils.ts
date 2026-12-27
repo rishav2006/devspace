@@ -4,11 +4,11 @@ import {
   CopyObjectCommand,
 } from "@aws-sdk/client-s3";
 
-const s3 = new S3Client({region: "ap-southeast-2"});
+export const s3client = new S3Client({region: "ap-southeast-2"});
 
 export const copyS3Object = async (bucket: string, framework: string, projectCodeName: string, userCodeName: string) => {
     if (!bucket || !framework || !projectCodeName || !userCodeName){
-        console.log("Ghanta kuch nhi mila", {bucket, framework, projectCodeName, userCodeName});
+        console.log("Missing params: ", {bucket, framework, projectCodeName, userCodeName});
         return null;
     };
     const sourceFolder = `starter-templates/${framework}/`;
@@ -17,7 +17,7 @@ export const copyS3Object = async (bucket: string, framework: string, projectCod
         Bucket: bucket,
         Prefix: sourceFolder,
     });
-    const listResult = await s3.send(listCommand);
+    const listResult = await s3client.send(listCommand);
 
     if (!listResult.Contents || listResult.Contents.length === 0) {
         console.log("No starter files found for:", sourceFolder);
@@ -35,12 +35,8 @@ export const copyS3Object = async (bucket: string, framework: string, projectCod
             Key: newKey,
         });
 
-        await s3.send(copyCommand);
+        await s3client.send(copyCommand);
     }
 
     return `${bucket}/${destinationFolder}`;
 }
-
-const downloadS3FilesContainer = async () => {
-    
-};

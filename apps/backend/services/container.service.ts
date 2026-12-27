@@ -1,14 +1,14 @@
 import { docker } from "../lib/docker";
 
 export const createAndStartContainer = async (
-  projectId: string,
+  projectCodeName: string,
   image: string,
   hostPath: string,
   containerPort: string,
 ) => {
   const portKey = `${containerPort}/tcp`;
   const container = await docker.createContainer({
-    name: `devspace-${projectId}`,
+    name: `devspace-${projectCodeName}`,
     Image: image,
     ExposedPorts: {
       [portKey]: {},
@@ -24,14 +24,14 @@ export const createAndStartContainer = async (
   return container.id;
 };
 
-export const stopAndRemoveContainer = async (projectId: string) => {
-  const container = await docker.getContainer(`devspace-${projectId}`);
+export const stopAndRemoveContainer = async (projectCodeName: string) => {
+  const container = await docker.getContainer(`devspace-${projectCodeName}`);
   await container.stop();
   await container.remove();
 };
 
-export const execCommand = async (projectId: string, cmd: string[]) => {
-  const container = docker.getContainer(`devspace-${projectId}`);
+export const execCommand = async (projectCodeName: string, cmd: string[]) => {
+  const container = docker.getContainer(`devspace-${projectCodeName}`);
   const exec = await container.exec({
     Cmd: cmd,
     WorkingDir: "/app",
