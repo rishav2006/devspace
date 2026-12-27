@@ -1,7 +1,7 @@
 import express from "express";
-import { createAndStartContainer, execCommand, stopAndRemoveContainer } from "../services/container.service.js";
+import { createAndStartContainer, execCommand, startDevServer, stopAndRemoveContainer } from "../services/container.service.js";
 import path from "node:path";
-import { downloadProjectFromS3 } from "../services/s3.service.js";
+import { downloadProjectFromS3 } from "../services/s3.service";
 const router = express.Router();
 
 router.post("/:id/start", async (req, res) => {
@@ -11,7 +11,7 @@ router.post("/:id/start", async (req, res) => {
     const {userCodeName, image, containerPort} = data;
     const localDir = path.resolve(process.cwd(), "workspaces", projectCodeName);
     await downloadProjectFromS3(projectCodeName, userCodeName, localDir);
-    const containerId = await createAndStartContainer(
+    const {ContainerID: containerId, hostPort, previewURL} = await createAndStartContainer(
       projectCodeName,
       data.image,
       localDir,
@@ -20,8 +20,14 @@ router.post("/:id/start", async (req, res) => {
 
     await execCommand(projectCodeName, ["npm", "install"]);
 
+    await startDevServer(containerId, containerPort)
+
     if(!containerId) return res.status(400).send('Some error occured')
-    res.status(201).send("Container started with ID: " + containerId);
+    res.status(201).json({
+      ContainerID: containerId,
+      HostPort: hostPort,
+      previewURL,
+    });
     
   } catch (error) {
     res.status(400).json({error: "Failed to create and start container with error: " + error});

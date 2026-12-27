@@ -16,12 +16,20 @@ export const createAndStartContainer = async (
     HostConfig: {
       Binds: [`${hostPath}:/app`],
       PortBindings: {
-        [portKey]: [{ HostPort: containerPort }],
+        [portKey]: [{ HostPort: "0" }],
       },
     },
   });
   await container.start();
-  return container.id;
+  // return container.id;
+
+  const info = await container.inspect();
+  const hostPort = await info.NetworkSettings.Ports[`${containerPort}/tcp`]?.[0]?.HostPort;
+  return {
+    ContainerID : container.id,
+    hostPort,
+    previewURL: `localhost:${hostPort}`
+  };
 };
 
 export const stopAndRemoveContainer = async (projectCodeName: string) => {
@@ -41,3 +49,15 @@ export const execCommand = async (projectCodeName: string, cmd: string[]) => {
   const stream = await exec.start({});
   return stream;
 };
+
+export const startDevServer = async (containerId: string, port: string) => {
+  const container = await docker.getContainer(containerId);
+  const exec = await container.exec({
+    Cmd: ["npm", "run", "dev", "--", "-H", "0.0.0.0", "-p", port],
+    WorkingDir: '/app',
+    AttachStdout: false,
+    AttachStderr: false,
+  });
+
+  await exec.start({Detach: true});
+}

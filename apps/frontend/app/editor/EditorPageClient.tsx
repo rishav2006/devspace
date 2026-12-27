@@ -22,28 +22,32 @@ import {
   X,
 } from "lucide-react";
 import DisableRightClick from "../../components/disableRightClick";
+import WorkspacePage from "@/components/workspace";
 
 const EditorPageClient = () => {
   return (
     <div className="w-full h-screen flex flex-col overflow-hidden">
       <NavBarConsole />
       {/* Main Content Area */}
-      <div className="relative">
-        <ResizablePanelGroup orientation="horizontal" className="w-full border">
+      <div className="flex-1 min-h-0 overflow-hidden">
+        <ResizablePanelGroup orientation="horizontal" className="w-full border h-full">
           <ResizablePanel defaultSize="20%" maxSize="25%" minSize="15%">
-            <div className="flex h-screen">
-              <div className="w-full bg-zinc-900 h-fit py-0.5 px-2">
+            <div className="flex flex-col h-full overflow-hidden">
+              <div className="w-full bg-zinc-900 shrink-0 py-0.5 px-2">
                 <div className="flex items-center gap-2 font-medium">
                   <Folder className="h-4 w-4 shrink-0" />
                   <span>blogging-project-e2e44sz</span>
                 </div>
               </div>
+              <div className="flex-1 min-h-0 overflow-y-auto" />
             </div>
           </ResizablePanel>
+
           <ResizableHandle withHandle />
+
           <ResizablePanel defaultSize="45%">
-            <div className="flex flex-col h-screen items-start justify-center bg-zinc-950">
-              <div className="border-b w-full">
+            <div className="flex flex-col h-full bg-zinc-950 overflow-hidden">
+              <div className="border-b w-full shrink-0">
                 <Button
                   variant={"secondary"}
                   className="rounded-none bg-zinc-900 text-white hover:bg-zinc-800 border-none"
@@ -68,19 +72,23 @@ const EditorPageClient = () => {
                   </div>
                 </Button>
               </div>
-              <div className="px-2 py-1.5 bg-zinc-900 w-full">
+              <div className="px-2 py-1.5 bg-zinc-900 w-full shrink-0">
                 <BreadcrumbPanel />
               </div>
-              <CodeEditor />
+              <div className="flex-1 min-h-0 w-full overflow-hidden">
+                <CodeEditor />
+              </div>
             </div>
           </ResizablePanel>
+
           <ResizableHandle withHandle />
+
           <ResizablePanel defaultSize="35%" maxSize="45%" minSize="30%">
-            <DisableRightClick/>
-            <ResizablePanelGroup orientation="vertical" className="h-screen">
+            <DisableRightClick />
+            <ResizablePanelGroup orientation="vertical" className="h-full">
               <ResizablePanel defaultSize="45%">
-                <div className="flex flex-col h-1/2 w-full ">
-                  <div className="h-fit w-full bg-zinc-900">
+                <div className="flex flex-col h-full w-full overflow-hidden">
+                  <div className="h-fit w-full bg-zinc-900 shrink-0">
                     <Button
                       variant={"secondary"}
                       className="rounded-none bg-zinc-800 text-white hover:bg-zinc-900"
@@ -98,7 +106,7 @@ const EditorPageClient = () => {
                       </div>
                     </Button>
                   </div>
-                  <div className="h-fit w-full bg-zinc-900 flex">
+                  <div className="h-fit w-full bg-zinc-900 flex shrink-0">
                     <ButtonGroup>
                       <Button variant={"ghost"} className="cursor-pointer">
                         <ArrowLeft />
@@ -115,7 +123,7 @@ const EditorPageClient = () => {
                         defaultValue={"localhost:3000"}
                         className="rounded-none border-none"
                         placeholder="Web search"
-                      ></Input>
+                      />
                       <Button
                         variant={"secondary"}
                         className="rounded-none cursor-pointer"
@@ -124,12 +132,15 @@ const EditorPageClient = () => {
                       </Button>
                     </div>
                   </div>
+                  <div className="flex-1 min-h-0 w-full overflow-hidden" />
                 </div>
               </ResizablePanel>
+
               <ResizableHandle withHandle />
+
               <ResizablePanel defaultSize="55%" maxSize="60%" minSize="45%">
-                <div className="flex h-1/2 w-full ">
-                  <div className="h-fit w-full bg-zinc-900">
+                <div className="flex flex-col h-full w-full overflow-hidden">
+                  <div className="h-fit w-full bg-zinc-900 shrink-0">
                     <Button
                       variant={"secondary"}
                       className="rounded-none bg-zinc-800 text-white hover:bg-zinc-900"
@@ -146,6 +157,9 @@ const EditorPageClient = () => {
                         <Plus />
                       </div>
                     </Button>
+                  </div>
+                  <div className="flex-1 min-h-0 w-full overflow-hidden">
+                    <WorkspacePage />
                   </div>
                 </div>
               </ResizablePanel>
