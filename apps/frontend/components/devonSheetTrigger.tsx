@@ -1,3 +1,4 @@
+"use client"
 import { ArrowUp, Astroid, Brain, InfoIcon, Plus } from "lucide-react";
 import React from "react";
 import { Button } from "./ui/button";
@@ -12,6 +13,7 @@ import {
 } from "./ui/sheet";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "./ui/input-group";
+import { GradientButton } from "./gradientButton";
 
 const DevonSheetTrigger = () => {
   return (
